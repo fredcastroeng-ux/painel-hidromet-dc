@@ -1,0 +1,26 @@
+coleta iniciada 2026-11-29T11:16:49Z
+coleta/cemaden_rj.html HTTP 200 40213 bytes
+coleta/cemaden_br.json HTTP 200 116428 bytes
+coleta/om_-22.7856_-43.3117.json HTTP 200 3009 bytes
+coleta/om_-22.7060_-43.2690.json HTTP 200 3022 bytes
+coleta/om_-22.6310_-43.2050.json HTTP 200 3000 bytes
+coleta/om_-22.5880_-43.3010.json HTTP 200 2998 bytes
+curl: (28) Connection timed out after 25001 milliseconds
+coleta/inea/tabela.html HTTP 000 0 bytes
+curl: (28) Connection timed out after 25001 milliseconds
+coleta/inea/224327820.html HTTP 000 0 bytes
+curl: (28) Connection timed out after 25001 milliseconds
+coleta/inea/224327420.html HTTP 000 0 bytes
+curl: (28) Connection timed out after 25002 milliseconds
+coleta/inea/224327620.html HTTP 000 0 bytes
+curl: (28) Connection timed out after 25001 milliseconds
+coleta/inea/224329420.html HTTP 000 0 bytes
+curl: (28) Connection timed out after 25001 milliseconds
+coleta/inea/224351520.html HTTP 000 0 bytes
+curl: (28) Connection timed out after 25001 milliseconds
+coleta/inea/224329620.html HTTP 000 0 bytes
+curl: (28) Connection timed out after 25001 milliseconds
+coleta/inea/224329520.html HTTP 000 0 bytes
+curl: (28) Connection timed out after 25002 milliseconds
+coleta/inea/224308820.html HTTP 000 0 bytes
+coleta concluída 2026-11-29T11:20:38Z
