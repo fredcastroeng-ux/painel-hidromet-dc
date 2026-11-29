@@ -19,7 +19,7 @@ jobs:
           testa () {
             nome="$1"; url="$2"; padrao="$3"
             inicio=$(date +%s.%N)
-            codigo=$(curl -sS -L -m 40 -A "Mozilla/5.0 (DC Duque de Caxias - monitoramento)" -o /tmp/r.bin -w "%{http_code}" "$url" 2>/tmp/err.txt)
+            codigo=$(curl -sS -L -m 90 -A "Mozilla/5.0 (DC Duque de Caxias - monitoramento)" -o /tmp/r.bin -w "%{http_code}" "$url" 2>/tmp/err.txt)
             fim=$(date +%s.%N)
             tam=$(stat -c %s /tmp/r.bin 2>/dev/null || echo 0)
             achou=$(grep -c -a -E "$padrao" /tmp/r.bin 2>/dev/null || echo 0)
@@ -33,6 +33,15 @@ jobs:
             testa "CEMADEN nacional (JSON)" "https://resources.cemaden.gov.br/graficos/interativo/getJson2.php?uf=RJ" "DUQUE DE CAXIAS"
             testa "Open-Meteo"              "https://api.open-meteo.com/v1/forecast?latitude=-22.59&longitude=-43.30&hourly=precipitation&forecast_days=1" "precipitation"
             testa "Mare IOC Niteroi"        "https://www.ioc-sealevelmonitoring.org/station.php?code=dhnn" "dhnn"
+            echo "--- segunda rodada INEA (http e https, 90 s) ---"
+            testa "INEA http tabela"        "http://alertadecheias.inea.rj.gov.br/dados/baia_de_guanabara.php" "Capivari"
+            testa "INEA portal inea.rj"     "https://www.inea.rj.gov.br/" "INEA|inea"
+            echo "--- ANA (telemetria das mesmas estações) ---"
+            DI=$(date -u -d '-1 day' +%d/%m/%Y); DF=$(date -u +%d/%m/%Y)
+            for c in 2243278 22432780 224327820 2243274 22432740; do
+              testa "ANA telemetria $c" "http://telemetriaws1.ana.gov.br/ServiceANA.asmx/DadosHidrometeorologicos?codEstacao=$c&DataInicio=$DI&DataFim=$DF" "<Nivel>|<Chuva>|DadosHidrometereologicos"
+            done
+            testa "ANA HidroWeb (SNIRH)"    "https://www.snirh.gov.br/hidrotelemetria/serieHistorica.do" "html|HTML"
           } | tee diagnostico/resultado.txt
       - name: Gravar o resultado no ramo "diagnostico"
         run: |
