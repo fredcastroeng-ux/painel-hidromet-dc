@@ -1,0 +1,17 @@
+Teste executado em 29/11/2026 11:10 UTC a partir de US
+INEA tabela principal        HTTP 000         0 bytes   90.0s  conteúdo esperado: NÃO  curl: (28) Connection timed out after 90002 milliseconds 
+INEA pagina Capivari         HTTP 000         0 bytes   90.0s  conteúdo esperado: NÃO  curl: (28) Connection timed out after 90001 milliseconds 
+CEMADEN-RJ (porta 8443)      HTTP 200    627571 bytes    3.7s  conteúdo esperado: SIM  
+CEMADEN nacional (JSON)      HTTP 200    116428 bytes    1.9s  conteúdo esperado: SIM  
+Open-Meteo                   HTTP 000    116428 bytes   90.0s  conteúdo esperado: NÃO  curl: (28) Connection timed out after 90002 milliseconds 
+Mare IOC Niteroi             HTTP 200     98841 bytes    1.5s  conteúdo esperado: SIM  
+--- segunda rodada INEA (http e https, 90 s) ---
+INEA http tabela             HTTP 000     98841 bytes   90.0s  conteúdo esperado: NÃO  curl: (28) Connection timed out after 90002 milliseconds 
+INEA portal inea.rj          HTTP 000     98841 bytes   90.4s  conteúdo esperado: NÃO  curl: (28) Connection timed out after 90001 milliseconds 
+--- ANA (telemetria das mesmas estações) ---
+ANA telemetria 2243278       HTTP 200      1192 bytes    0.7s  conteúdo esperado: NÃO  
+ANA telemetria 22432780      HTTP 200      1193 bytes    0.4s  conteúdo esperado: NÃO  
+ANA telemetria 224327820     HTTP 200      1194 bytes    0.5s  conteúdo esperado: NÃO  
+ANA telemetria 2243274       HTTP 200      1192 bytes    0.6s  conteúdo esperado: NÃO  
+ANA telemetria 22432740      HTTP 200      1193 bytes    0.5s  conteúdo esperado: NÃO  
+ANA HidroWeb (SNIRH)         HTTP 404         0 bytes    1.0s  conteúdo esperado: NÃO  
