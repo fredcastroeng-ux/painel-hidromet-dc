@@ -1,0 +1,44 @@
+# Teste de acesso às fontes de dados a partir dos servidores do GitHub.
+# Roda uma vez a cada envio deste arquivo (e sob demanda em Actions > "Teste de acesso" > Run workflow).
+# O resultado é gravado em diagnostico/resultado.txt no ramo "diagnostico".
+name: Teste de acesso às fontes
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/teste-acesso.yml"]
+permissions:
+  contents: write
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testar as fontes
+        run: |
+          set +e
+          testa () {
+            nome="$1"; url="$2"; padrao="$3"
+            inicio=$(date +%s.%N)
+            codigo=$(curl -sS -L -m 40 -A "Mozilla/5.0 (DC Duque de Caxias - monitoramento)" -o /tmp/r.bin -w "%{http_code}" "$url" 2>/tmp/err.txt)
+            fim=$(date +%s.%N)
+            tam=$(stat -c %s /tmp/r.bin 2>/dev/null || echo 0)
+            achou=$(grep -c -a -E "$padrao" /tmp/r.bin 2>/dev/null || echo 0)
+            printf "%-28s HTTP %-4s %8s bytes  %5.1fs  conteúdo esperado: %s  %s\n" "$nome" "$codigo" "$tam" "$(echo "$fim - $inicio" | bc)" "$([ "$achou" -gt 0 ] && echo SIM || echo NÃO)" "$(tr '\n' ' ' </tmp/err.txt | cut -c1-120)"
+          }
+          {
+            echo "Teste executado em $(date -u '+%d/%m/%Y %H:%M UTC') a partir de $(curl -s -m 10 https://ipinfo.io/country 2>/dev/null || echo '?')"
+            testa "INEA tabela principal"   "https://alertadecheias.inea.rj.gov.br/dados/baia_de_guanabara.php" "Capivari"
+            testa "INEA pagina Capivari"    "https://alertadecheias.inea.rj.gov.br/alertadecheias/224327820.html" "[0-9]{2}/[0-9]{2}/20[0-9]{2}"
+            testa "CEMADEN-RJ (porta 8443)" "https://sirene.cbmerj.rj.gov.br:8443/sirenesestadorj/ConsultaPluviometros?cmd=dadosPluviometrosTotal" "Duque de Caxias"
+            testa "CEMADEN nacional (JSON)" "https://resources.cemaden.gov.br/graficos/interativo/getJson2.php?uf=RJ" "DUQUE DE CAXIAS"
+            testa "Open-Meteo"              "https://api.open-meteo.com/v1/forecast?latitude=-22.59&longitude=-43.30&hourly=precipitation&forecast_days=1" "precipitation"
+            testa "Mare IOC Niteroi"        "https://www.ioc-sealevelmonitoring.org/station.php?code=dhnn" "dhnn"
+          } | tee diagnostico/resultado.txt
+      - name: Gravar o resultado no ramo "diagnostico"
+        run: |
+          git config user.name "monitor-hidromet"
+          git config user.email "monitor-hidromet@users.noreply.github.com"
+          git checkout -B diagnostico
+          git add diagnostico/resultado.txt
+          git commit -m "Resultado do teste de acesso $(date -u '+%Y-%m-%d %H:%M UTC')"
+          git push -f origin diagnostico
