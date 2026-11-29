@@ -1,0 +1,42 @@
+# Coleta bruta das fontes (sem processamento), gravada no ramo "coleta".
+# Disparada a cada envio deste arquivo ou manualmente (Actions > "Coleta das fontes" > Run workflow).
+name: Coleta das fontes
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/coleta.yml"]
+permissions:
+  contents: write
+jobs:
+  coleta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar
+        run: |
+          set +e
+          mkdir -p coleta/inea
+          baixa () { curl -sS -L -m "$3" -A "Mozilla/5.0 (DC Duque de Caxias - monitoramento)" -o "$2" -w "$2 HTTP %{http_code} %{size_download} bytes\n" "$1" 2>&1; }
+          {
+            date -u '+coleta iniciada %Y-%m-%dT%H:%M:%SZ'
+            baixa "https://sirene.cbmerj.rj.gov.br:8443/sirenesestadorj/ConsultaPluviometros?cmd=dadosPluviometrosTotal&fonteDados=Todos&redec=Todos&municipio=Duque%20de%20Caxias" coleta/cemaden_rj.html 60
+            baixa "https://resources.cemaden.gov.br/graficos/interativo/getJson2.php?uf=RJ" coleta/cemaden_br.json 60
+            for p in "-22.7856,-43.3117" "-22.7060,-43.2690" "-22.6310,-43.2050" "-22.5880,-43.3010"; do
+              la=${p%,*}; lo=${p#*,}
+              baixa "https://api.open-meteo.com/v1/forecast?latitude=$la&longitude=$lo&hourly=precipitation,precipitation_probability,wind_speed_10m,wind_gusts_10m&timezone=America%2FSao_Paulo&forecast_days=3" "coleta/om_${la}_${lo}.json" 60
+            done
+            baixa "https://alertadecheias.inea.rj.gov.br/dados/baia_de_guanabara.php" coleta/inea/tabela.html 25
+            for id in 224327820 224327420 224327620 224329420 224351520 224329620 224329520 224308820; do
+              baixa "https://alertadecheias.inea.rj.gov.br/alertadecheias/$id.html" "coleta/inea/$id.html" 25
+            done
+            date -u '+coleta concluída %Y-%m-%dT%H:%M:%SZ'
+          } | tee coleta/log.txt
+          find coleta -size 0 -delete
+      - name: Gravar no ramo "coleta"
+        run: |
+          git config user.name "monitor-hidromet"
+          git config user.email "monitor-hidromet@users.noreply.github.com"
+          git checkout -B coleta
+          git add -f coleta
+          git commit -q -m "Coleta $(date -u '+%Y-%m-%d %H:%M UTC')"
+          git push -f origin coleta
